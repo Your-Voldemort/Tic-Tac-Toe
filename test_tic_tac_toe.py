@@ -164,5 +164,30 @@ def test_property_horizontal_win_detection(row, player):
     assert winner == player, f"Expected winner to be '{player}' for horizontal win in row {row}, but got {winner}"
 
 
+@settings(max_examples=100)
+@given(
+    st.integers(min_value=0, max_value=2),  # column index
+    st.sampled_from(['X', 'O'])  # player
+)
+def test_property_vertical_win_detection(col, player):
+    """
+    Feature: tic-tac-toe-game, Property 6: Vertical win detection
+    Validates: Requirements 4.2
+    
+    For any board state where three identical marks (X or O) are aligned in any vertical column,
+    the win detection function should identify that player as the winner.
+    """
+    board = tic_tac_toe.initialize_board()
+    
+    # Fill the specified column with the player's marks
+    board[0][col] = player
+    board[1][col] = player
+    board[2][col] = player
+    
+    # Check that the winner is detected
+    winner = tic_tac_toe.check_winner(board)
+    assert winner == player, f"Expected winner to be '{player}' for vertical win in column {col}, but got {winner}"
+
+
 if __name__ == '__main__':
     unittest.main()

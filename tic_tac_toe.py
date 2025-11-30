@@ -276,3 +276,21 @@ def draw_message(screen, text):
     restart_text = restart_font.render("Press SPACE to restart", True, MESSAGE_COLOR)
     restart_rect = restart_text.get_rect(center=(WIDTH // 2, HEIGHT // 2 + 50))
     screen.blit(restart_text, restart_rect)
+
+
+def restart_game():
+    """
+    Reset the game to its initial state.
+    
+    This function resets the board to empty, sets the current player to 'X',
+    clears the game_over flag, and clears the winner.
+    
+    Returns:
+        tuple: (board, current_player, game_over, winner) - all reset to initial values
+    """
+    board = initialize_board()
+    current_player = 'X'
+    game_over = False
+    winner = None
+    
+    return board, current_player, game_over, winner

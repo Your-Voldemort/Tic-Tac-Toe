@@ -376,5 +376,57 @@ def test_property_game_over_prevents_moves(end_state_type, row, col, player):
     assert board == original_board, f"Board should remain unchanged when game is over"
 
 
+@settings(max_examples=100)
+@given(
+    st.integers(min_value=0, max_value=1),  # end state type: 0=win, 1=draw
+    st.sampled_from(['X', 'O'])  # winning player
+)
+def test_property_restart_resets_all_state(end_state_type, player):
+    """
+    Feature: tic-tac-toe-game, Property 12: Restart resets all state
+    Validates: Requirements 6.2, 6.3, 6.4
+    
+    For any game state (win or draw), triggering a restart should reset the board
+    to all None values, set current_player to 'X', set game_over to False, and set winner to None.
+    """
+    # Create an end-game state
+    if end_state_type == 0:
+        # Create a winning state (horizontal win in row 0)
+        board = tic_tac_toe.initialize_board()
+        board[0][0] = player
+        board[0][1] = player
+        board[0][2] = player
+        game_over = True
+        winner = player
+        current_player = 'O' if player == 'X' else 'X'
+    else:
+        # Create a draw state
+        board = [
+            ['X', 'O', 'X'],
+            ['X', 'O', 'O'],
+            ['O', 'X', 'X']
+        ]
+        game_over = True
+        winner = 'Draw'
+        current_player = 'O'
+    
+    # Restart the game
+    new_board, new_current_player, new_game_over, new_winner = tic_tac_toe.restart_game()
+    
+    # Verify board is reset to all None values
+    for row in range(3):
+        for col in range(3):
+            assert new_board[row][col] is None, f"Cell at ({row}, {col}) should be None after restart but was {new_board[row][col]}"
+    
+    # Verify current_player is reset to 'X'
+    assert new_current_player == 'X', f"Current player should be 'X' after restart but was {new_current_player}"
+    
+    # Verify game_over is reset to False
+    assert new_game_over is False, f"game_over should be False after restart but was {new_game_over}"
+    
+    # Verify winner is reset to None
+    assert new_winner is None, f"winner should be None after restart but was {new_winner}"
+
+
 if __name__ == '__main__':
     unittest.main()

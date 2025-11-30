@@ -332,5 +332,49 @@ def test_property_draw_state_is_set(board):
     assert winner == 'Draw', f"Expected winner to be 'Draw' but got {winner}"
 
 
+@settings(max_examples=100)
+@given(
+    st.integers(min_value=0, max_value=1),  # end state type: 0=win, 1=draw
+    st.integers(min_value=0, max_value=2),  # row to attempt move
+    st.integers(min_value=0, max_value=2),  # col to attempt move
+    st.sampled_from(['X', 'O'])  # player
+)
+def test_property_game_over_prevents_moves(end_state_type, row, col, player):
+    """
+    Feature: tic-tac-toe-game, Property 9: Game over prevents moves
+    Validates: Requirements 4.5, 5.3
+    
+    For any board state where game_over is True (win or draw), attempting to place
+    a mark should not modify the board.
+    """
+    board = tic_tac_toe.initialize_board()
+    
+    # Create an end-game state
+    if end_state_type == 0:
+        # Create a winning state (horizontal win in row 0)
+        board[0][0] = player
+        board[0][1] = player
+        board[0][2] = player
+    else:
+        # Create a draw state
+        board = [
+            ['X', 'O', 'X'],
+            ['X', 'O', 'O'],
+            ['O', 'X', 'X']
+        ]
+    
+    # Store original board state
+    original_board = [row[:] for row in board]
+    
+    # Attempt to place a mark with game_over=True
+    result = tic_tac_toe.place_mark(board, row, col, player, game_over=True)
+    
+    # Verify the move was rejected
+    assert result is False, f"Should not be able to place mark when game is over"
+    
+    # Verify the board remains unchanged
+    assert board == original_board, f"Board should remain unchanged when game is over"
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -69,7 +69,7 @@ def get_cell_from_mouse(pos):
     return (row, col)
 
 
-def place_mark(board, row, col, player):
+def place_mark(board, row, col, player, game_over=False):
     """
     Place a player's mark on the board at the specified position.
     
@@ -78,10 +78,15 @@ def place_mark(board, row, col, player):
         row: Row index (0-2)
         col: Column index (0-2)
         player: Current player ('X' or 'O')
+        game_over: Boolean indicating if the game is over (default: False)
         
     Returns:
-        bool: True if mark was placed successfully, False if cell was occupied
+        bool: True if mark was placed successfully, False if cell was occupied or game is over
     """
+    # Prevent moves if game is over
+    if game_over:
+        return False
+    
     # Validate that the cell is empty
     if board[row][col] is not None:
         return False

@@ -60,5 +60,29 @@ def test_property_empty_cells_have_no_marks(row, col):
     assert board[row][col] is None, f"Cell at ({row}, {col}) should be None but was {board[row][col]}"
 
 
+@settings(max_examples=100)
+@given(
+    st.integers(min_value=0, max_value=2),
+    st.integers(min_value=0, max_value=2),
+    st.sampled_from(['X', 'O'])
+)
+def test_property_valid_moves_place_marks(row, col, player):
+    """
+    Feature: tic-tac-toe-game, Property 2: Valid moves place marks
+    Validates: Requirements 2.1
+    
+    For any board state with at least one empty cell and any valid empty cell position,
+    placing a mark in that cell should result in the board containing the current player's mark at that position.
+    """
+    board = tic_tac_toe.initialize_board()
+    
+    # Place mark on empty cell
+    result = tic_tac_toe.place_mark(board, row, col, player)
+    
+    # Verify the mark was placed successfully
+    assert result is True, f"Failed to place mark at ({row}, {col})"
+    assert board[row][col] == player, f"Cell at ({row}, {col}) should contain '{player}' but was {board[row][col]}"
+
+
 if __name__ == '__main__':
     unittest.main()

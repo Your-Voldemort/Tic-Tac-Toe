@@ -67,3 +67,38 @@ def get_cell_from_mouse(pos):
         return None
     
     return (row, col)
+
+
+def place_mark(board, row, col, player):
+    """
+    Place a player's mark on the board at the specified position.
+    
+    Args:
+        board: The game board (3x3 list)
+        row: Row index (0-2)
+        col: Column index (0-2)
+        player: Current player ('X' or 'O')
+        
+    Returns:
+        bool: True if mark was placed successfully, False if cell was occupied
+    """
+    # Validate that the cell is empty
+    if board[row][col] is not None:
+        return False
+    
+    # Place the mark
+    board[row][col] = player
+    return True
+
+
+def switch_player(current_player):
+    """
+    Switch to the other player.
+    
+    Args:
+        current_player: Current player ('X' or 'O')
+        
+    Returns:
+        str: The other player ('O' if current was 'X', 'X' if current was 'O')
+    """
+    return 'O' if current_player == 'X' else 'X'

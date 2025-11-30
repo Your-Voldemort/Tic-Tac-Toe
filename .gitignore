@@ -1,3 +1,4 @@
 .kiro/
 /tic
 __pycache__/
+.hypothesis/

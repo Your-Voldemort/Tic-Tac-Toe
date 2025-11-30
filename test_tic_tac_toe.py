@@ -139,5 +139,30 @@ def test_property_player_alternation(starting_player):
     assert back_to_original == current_player, f"Switching twice should return to original player {current_player} but got {back_to_original}"
 
 
+@settings(max_examples=100)
+@given(
+    st.integers(min_value=0, max_value=2),  # row index
+    st.sampled_from(['X', 'O'])  # player
+)
+def test_property_horizontal_win_detection(row, player):
+    """
+    Feature: tic-tac-toe-game, Property 5: Horizontal win detection
+    Validates: Requirements 4.1
+    
+    For any board state where three identical marks (X or O) are aligned in any horizontal row,
+    the win detection function should identify that player as the winner.
+    """
+    board = tic_tac_toe.initialize_board()
+    
+    # Fill the specified row with the player's marks
+    board[row][0] = player
+    board[row][1] = player
+    board[row][2] = player
+    
+    # Check that the winner is detected
+    winner = tic_tac_toe.check_winner(board)
+    assert winner == player, f"Expected winner to be '{player}' for horizontal win in row {row}, but got {winner}"
+
+
 if __name__ == '__main__':
     unittest.main()

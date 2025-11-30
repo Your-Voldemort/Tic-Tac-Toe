@@ -102,3 +102,35 @@ def switch_player(current_player):
         str: The other player ('O' if current was 'X', 'X' if current was 'O')
     """
     return 'O' if current_player == 'X' else 'X'
+
+
+def check_winner(board):
+    """
+    Check if there is a winner on the board.
+    
+    Args:
+        board: The game board (3x3 list)
+        
+    Returns:
+        str: 'X' or 'O' if there is a winner, None otherwise
+    """
+    # Check all rows for matching marks
+    for row in range(BOARD_ROWS):
+        if board[row][0] is not None and board[row][0] == board[row][1] == board[row][2]:
+            return board[row][0]
+    
+    # Check all columns for matching marks
+    for col in range(BOARD_COLS):
+        if board[0][col] is not None and board[0][col] == board[1][col] == board[2][col]:
+            return board[0][col]
+    
+    # Check diagonal (top-left to bottom-right)
+    if board[0][0] is not None and board[0][0] == board[1][1] == board[2][2]:
+        return board[0][0]
+    
+    # Check diagonal (top-right to bottom-left)
+    if board[0][2] is not None and board[0][2] == board[1][1] == board[2][0]:
+        return board[0][2]
+    
+    # No winner found
+    return None

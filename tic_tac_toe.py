@@ -294,3 +294,100 @@ def restart_game():
     winner = None
     
     return board, current_player, game_over, winner
+
+
+def main():
+    """
+    Main game function that initializes Pygame and runs the game loop.
+    
+    This function:
+    - Initializes Pygame
+    - Creates the game window
+    - Sets the window title
+    - Runs the main game loop handling events, updating state, and rendering
+    """
+    global board, current_player, game_over, winner
+    
+    # Initialize Pygame
+    pygame.init()
+    
+    # Create game window with specified dimensions
+    screen = pygame.display.set_mode((WIDTH, HEIGHT))
+    
+    # Set window title
+    pygame.display.set_caption('Tic-Tac-Toe')
+    
+    # Initialize game state
+    board = initialize_board()
+    current_player = 'X'
+    game_over = False
+    winner = None
+    
+    # Create clock for controlling frame rate
+    clock = pygame.time.Clock()
+    
+    # Main game loop
+    running = True
+    while running:
+        # Process events
+        for event in pygame.event.get():
+            # Handle QUIT event for window close
+            if event.type == pygame.QUIT:
+                running = False
+            
+            # Handle MOUSEBUTTONDOWN for cell clicks
+            elif event.type == pygame.MOUSEBUTTONDOWN and not game_over:
+                # Get mouse position
+                mouse_pos = pygame.mouse.get_pos()
+                
+                # Convert to board cell
+                cell = get_cell_from_mouse(mouse_pos)
+                
+                if cell is not None:
+                    row, col = cell
+                    
+                    # Attempt to place mark
+                    if place_mark(board, row, col, current_player, game_over):
+                        # Check win/draw conditions
+                        game_over, winner = update_game_state(board)
+                        
+                        # Switch player if game is not over
+                        if not game_over:
+                            current_player = switch_player(current_player)
+            
+            # Handle KEYDOWN for restart
+            elif event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_SPACE and game_over:
+                    # Restart the game
+                    board, current_player, game_over, winner = restart_game()
+        
+        # Render
+        # Fill background
+        screen.fill(BG_COLOR)
+        
+        # Draw grid
+        draw_grid(screen)
+        
+        # Draw marks
+        draw_marks(screen, board)
+        
+        # Draw end-game message if game is over
+        if game_over:
+            if winner == 'Draw':
+                draw_message(screen, "It's a Draw!")
+            else:
+                draw_message(screen, f"Player {winner} Wins!")
+        
+        # Update display
+        pygame.display.flip()
+        
+        # Control frame rate (60 FPS)
+        clock.tick(60)
+    
+    # Clean up and quit
+    pygame.quit()
+    sys.exit()
+
+
+if __name__ == '__main__':
+    main()

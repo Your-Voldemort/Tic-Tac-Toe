@@ -261,5 +261,76 @@ def test_property_draw_detection(board):
     assert is_draw is True, f"Expected draw to be detected for full board with no winner"
 
 
+@settings(max_examples=100)
+@given(
+    st.integers(min_value=0, max_value=2),  # win type: 0=row, 1=col, 2=diagonal
+    st.integers(min_value=0, max_value=2),  # position (row/col/diagonal index)
+    st.sampled_from(['X', 'O'])  # player
+)
+def test_property_winner_state_is_set(win_type, position, player):
+    """
+    Feature: tic-tac-toe-game, Property 8: Winner state is set
+    Validates: Requirements 4.4
+    
+    For any board state that meets a win condition, the game state should reflect
+    the correct winner and set the game_over flag to True.
+    """
+    board = tic_tac_toe.initialize_board()
+    
+    # Create a winning board based on win_type
+    if win_type == 0:
+        # Horizontal win
+        board[position][0] = player
+        board[position][1] = player
+        board[position][2] = player
+    elif win_type == 1:
+        # Vertical win
+        board[0][position] = player
+        board[1][position] = player
+        board[2][position] = player
+    else:
+        # Diagonal win
+        if position == 0:
+            # Top-left to bottom-right
+            board[0][0] = player
+            board[1][1] = player
+            board[2][2] = player
+        elif position == 1:
+            # Top-right to bottom-left
+            board[0][2] = player
+            board[1][1] = player
+            board[2][0] = player
+        else:
+            # Use first diagonal for position 2
+            board[0][0] = player
+            board[1][1] = player
+            board[2][2] = player
+    
+    # Update game state
+    game_over, winner = tic_tac_toe.update_game_state(board)
+    
+    # Verify game_over is True and winner is correct
+    assert game_over is True, f"Expected game_over to be True for winning board"
+    assert winner == player, f"Expected winner to be '{player}' but got {winner}"
+
+
+@settings(max_examples=100)
+@given(draw_board())
+def test_property_draw_state_is_set(board):
+    """
+    Feature: tic-tac-toe-game, Property 11: Draw state is set
+    Validates: Requirements 5.2
+    
+    For any board state that is a draw, the game state should set winner to 'Draw'
+    and game_over to True.
+    """
+    # Update game state
+    game_over, winner = tic_tac_toe.update_game_state(board)
+    
+    # Verify game_over is True and winner is 'Draw'
+    assert game_over is True, f"Expected game_over to be True for draw board"
+    assert winner == 'Draw', f"Expected winner to be 'Draw' but got {winner}"
+
+
 if __name__ == '__main__':
     unittest.main()

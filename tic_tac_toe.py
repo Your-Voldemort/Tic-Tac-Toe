@@ -158,3 +158,26 @@ def check_draw(board):
     
     # All cells filled and no winner = draw
     return True
+
+
+def update_game_state(board):
+    """
+    Update game state by checking for win or draw conditions.
+    
+    Args:
+        board: The game board (3x3 list)
+        
+    Returns:
+        tuple: (game_over, winner) where game_over is bool and winner is 'X', 'O', 'Draw', or None
+    """
+    # Check for a winner
+    winner = check_winner(board)
+    if winner is not None:
+        return (True, winner)
+    
+    # Check for a draw
+    if check_draw(board):
+        return (True, 'Draw')
+    
+    # Game is still ongoing
+    return (False, None)

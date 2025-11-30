@@ -189,5 +189,77 @@ def test_property_vertical_win_detection(col, player):
     assert winner == player, f"Expected winner to be '{player}' for vertical win in column {col}, but got {winner}"
 
 
+@settings(max_examples=100)
+@given(
+    st.integers(min_value=0, max_value=1),  # diagonal index (0 or 1)
+    st.sampled_from(['X', 'O'])  # player
+)
+def test_property_diagonal_win_detection(diagonal, player):
+    """
+    Feature: tic-tac-toe-game, Property 7: Diagonal win detection
+    Validates: Requirements 4.3
+    
+    For any board state where three identical marks (X or O) are aligned in either diagonal,
+    the win detection function should identify that player as the winner.
+    """
+    board = tic_tac_toe.initialize_board()
+    
+    if diagonal == 0:
+        # Top-left to bottom-right diagonal
+        board[0][0] = player
+        board[1][1] = player
+        board[2][2] = player
+    else:
+        # Top-right to bottom-left diagonal
+        board[0][2] = player
+        board[1][1] = player
+        board[2][0] = player
+    
+    # Check that the winner is detected
+    winner = tic_tac_toe.check_winner(board)
+    assert winner == player, f"Expected winner to be '{player}' for diagonal {diagonal} win, but got {winner}"
+
+
+# Helper strategy to generate a full board with no winner (draw state)
+@st.composite
+def draw_board(draw):
+    """Generate a board that is full but has no winner"""
+    # Create a draw scenario: X and O distributed so no one wins
+    # Example pattern that guarantees a draw:
+    # X O X
+    # X O O
+    # O X X
+    board = [
+        ['X', 'O', 'X'],
+        ['X', 'O', 'O'],
+        ['O', 'X', 'X']
+    ]
+    return board
+
+
+@settings(max_examples=100)
+@given(draw_board())
+def test_property_draw_detection(board):
+    """
+    Feature: tic-tac-toe-game, Property 10: Draw detection
+    Validates: Requirements 5.1
+    
+    For any board state where all nine cells are filled with marks and no win condition is met,
+    the draw detection function should return True.
+    """
+    # Verify the board is full
+    for row in board:
+        for cell in row:
+            assert cell is not None, "Draw board should have all cells filled"
+    
+    # Verify there's no winner
+    winner = tic_tac_toe.check_winner(board)
+    assert winner is None, f"Draw board should have no winner, but got {winner}"
+    
+    # Check that draw is detected
+    is_draw = tic_tac_toe.check_draw(board)
+    assert is_draw is True, f"Expected draw to be detected for full board with no winner"
+
+
 if __name__ == '__main__':
     unittest.main()

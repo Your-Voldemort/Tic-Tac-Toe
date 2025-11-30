@@ -134,3 +134,27 @@ def check_winner(board):
     
     # No winner found
     return None
+
+
+def check_draw(board):
+    """
+    Check if the game is a draw (all cells filled with no winner).
+    
+    Args:
+        board: The game board (3x3 list)
+        
+    Returns:
+        bool: True if the game is a draw, False otherwise
+    """
+    # First check if there's a winner - if so, it's not a draw
+    if check_winner(board) is not None:
+        return False
+    
+    # Check if all cells are filled
+    for row in range(BOARD_ROWS):
+        for col in range(BOARD_COLS):
+            if board[row][col] is None:
+                return False
+    
+    # All cells filled and no winner = draw
+    return True

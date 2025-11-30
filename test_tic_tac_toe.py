@@ -15,6 +15,121 @@ class TestTicTacToe(unittest.TestCase):
         """Set up test fixtures before each test"""
         pass
     
+    def test_initial_game_state(self):
+        """Test that the game initializes with correct initial state"""
+        # Test board initialization
+        board = tic_tac_toe.initialize_board()
+        self.assertEqual(len(board), 3)
+        self.assertEqual(len(board[0]), 3)
+        for row in board:
+            for cell in row:
+                self.assertIsNone(cell)
+        
+        # Test initial game state values
+        board, current_player, game_over, winner = tic_tac_toe.restart_game()
+        self.assertEqual(current_player, 'X', "Game should start with player X")
+        self.assertFalse(game_over, "Game should not be over at start")
+        self.assertIsNone(winner, "There should be no winner at start")
+    
+    def test_horizontal_win_example(self):
+        """Test a specific horizontal win scenario (X wins in row 1)"""
+        board = tic_tac_toe.initialize_board()
+        
+        # Create a horizontal win for X in the middle row
+        board[1][0] = 'X'
+        board[1][1] = 'X'
+        board[1][2] = 'X'
+        
+        # Check winner detection
+        winner = tic_tac_toe.check_winner(board)
+        self.assertEqual(winner, 'X', "X should win with horizontal line in row 1")
+        
+        # Check game state update
+        game_over, winner = tic_tac_toe.update_game_state(board)
+        self.assertTrue(game_over, "Game should be over after horizontal win")
+        self.assertEqual(winner, 'X', "Winner should be X")
+    
+    def test_vertical_win_example(self):
+        """Test a specific vertical win scenario (O wins in column 2)"""
+        board = tic_tac_toe.initialize_board()
+        
+        # Create a vertical win for O in the right column
+        board[0][2] = 'O'
+        board[1][2] = 'O'
+        board[2][2] = 'O'
+        
+        # Check winner detection
+        winner = tic_tac_toe.check_winner(board)
+        self.assertEqual(winner, 'O', "O should win with vertical line in column 2")
+        
+        # Check game state update
+        game_over, winner = tic_tac_toe.update_game_state(board)
+        self.assertTrue(game_over, "Game should be over after vertical win")
+        self.assertEqual(winner, 'O', "Winner should be O")
+    
+    def test_diagonal_win_example(self):
+        """Test a specific diagonal win scenario (X wins on main diagonal)"""
+        board = tic_tac_toe.initialize_board()
+        
+        # Create a diagonal win for X (top-left to bottom-right)
+        board[0][0] = 'X'
+        board[1][1] = 'X'
+        board[2][2] = 'X'
+        
+        # Check winner detection
+        winner = tic_tac_toe.check_winner(board)
+        self.assertEqual(winner, 'X', "X should win with diagonal line")
+        
+        # Check game state update
+        game_over, winner = tic_tac_toe.update_game_state(board)
+        self.assertTrue(game_over, "Game should be over after diagonal win")
+        self.assertEqual(winner, 'X', "Winner should be X")
+    
+    def test_draw_scenario(self):
+        """Test a specific draw scenario with full board and no winner"""
+        board = [
+            ['X', 'O', 'X'],
+            ['X', 'O', 'O'],
+            ['O', 'X', 'X']
+        ]
+        
+        # Check that there's no winner
+        winner = tic_tac_toe.check_winner(board)
+        self.assertIsNone(winner, "There should be no winner in a draw")
+        
+        # Check draw detection
+        is_draw = tic_tac_toe.check_draw(board)
+        self.assertTrue(is_draw, "Board should be detected as a draw")
+        
+        # Check game state update
+        game_over, winner = tic_tac_toe.update_game_state(board)
+        self.assertTrue(game_over, "Game should be over in a draw")
+        self.assertEqual(winner, 'Draw', "Winner should be 'Draw'")
+    
+    def test_restart_from_end_state(self):
+        """Test restarting the game from a completed game state"""
+        # Create a winning board state
+        board = tic_tac_toe.initialize_board()
+        board[0][0] = 'X'
+        board[0][1] = 'X'
+        board[0][2] = 'X'
+        
+        # Verify it's a winning state
+        winner = tic_tac_toe.check_winner(board)
+        self.assertEqual(winner, 'X')
+        
+        # Restart the game
+        new_board, current_player, game_over, winner = tic_tac_toe.restart_game()
+        
+        # Verify all state is reset
+        for row in new_board:
+            for cell in row:
+                self.assertIsNone(cell, "All cells should be None after restart")
+        
+        self.assertEqual(current_player, 'X', "Current player should be X after restart")
+        self.assertFalse(game_over, "game_over should be False after restart")
+        self.assertIsNone(winner, "winner should be None after restart")
+    
     def test_board_initialization(self):
         """Test that board initializes with all None values"""
         board = tic_tac_toe.initialize_board()
@@ -33,8 +148,8 @@ class TestTicTacToe(unittest.TestCase):
         # Bottom-right cell (2, 2)
         self.assertEqual(tic_tac_toe.get_cell_from_mouse((550, 550)), (2, 2))
     
-    def test_get_cell_from_mouse_invalid(self):
-        """Test coordinate conversion for invalid clicks"""
+    def test_invalid_click_handling(self):
+        """Test that invalid clicks (outside grid) are handled properly"""
         # Outside grid boundaries
         self.assertIsNone(tic_tac_toe.get_cell_from_mouse((-10, 50)))
         self.assertIsNone(tic_tac_toe.get_cell_from_mouse((50, -10)))

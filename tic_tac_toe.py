@@ -186,3 +186,93 @@ def update_game_state(board):
     
     # Game is still ongoing
     return (False, None)
+
+
+def draw_grid(screen):
+    """
+    Draw the 3x3 grid lines on the screen.
+    
+    Args:
+        screen: Pygame screen surface to draw on
+    """
+    # Draw two vertical lines
+    pygame.draw.line(screen, LINE_COLOR, (SQUARE_SIZE, 0), (SQUARE_SIZE, HEIGHT), LINE_WIDTH)
+    pygame.draw.line(screen, LINE_COLOR, (2 * SQUARE_SIZE, 0), (2 * SQUARE_SIZE, HEIGHT), LINE_WIDTH)
+    
+    # Draw two horizontal lines
+    pygame.draw.line(screen, LINE_COLOR, (0, SQUARE_SIZE), (WIDTH, SQUARE_SIZE), LINE_WIDTH)
+    pygame.draw.line(screen, LINE_COLOR, (0, 2 * SQUARE_SIZE), (WIDTH, 2 * SQUARE_SIZE), LINE_WIDTH)
+
+
+def draw_marks(screen, board):
+    """
+    Draw X and O marks on the board based on current game state.
+    
+    Args:
+        screen: Pygame screen surface to draw on
+        board: The game board (3x3 list)
+    """
+    for row in range(BOARD_ROWS):
+        for col in range(BOARD_COLS):
+            if board[row][col] == 'X':
+                # Draw X as two diagonal lines
+                # Calculate center of the cell
+                center_x = col * SQUARE_SIZE + SQUARE_SIZE // 2
+                center_y = row * SQUARE_SIZE + SQUARE_SIZE // 2
+                
+                # Draw diagonal from top-left to bottom-right
+                pygame.draw.line(
+                    screen, 
+                    CROSS_COLOR,
+                    (center_x - SPACE, center_y - SPACE),
+                    (center_x + SPACE, center_y + SPACE),
+                    CROSS_WIDTH
+                )
+                
+                # Draw diagonal from top-right to bottom-left
+                pygame.draw.line(
+                    screen,
+                    CROSS_COLOR,
+                    (center_x + SPACE, center_y - SPACE),
+                    (center_x - SPACE, center_y + SPACE),
+                    CROSS_WIDTH
+                )
+                
+            elif board[row][col] == 'O':
+                # Draw O as a circle
+                # Calculate center of the cell
+                center_x = col * SQUARE_SIZE + SQUARE_SIZE // 2
+                center_y = row * SQUARE_SIZE + SQUARE_SIZE // 2
+                
+                # Draw circle centered in the cell
+                pygame.draw.circle(
+                    screen,
+                    CIRCLE_COLOR,
+                    (center_x, center_y),
+                    CIRCLE_RADIUS,
+                    CIRCLE_WIDTH
+                )
+
+
+def draw_message(screen, text):
+    """
+    Display end-game message on the screen.
+    
+    Args:
+        screen: Pygame screen surface to draw on
+        text: Message text to display (winner or draw message)
+    """
+    # Initialize font
+    pygame.font.init()
+    font = pygame.font.Font(None, 60)
+    
+    # Render the main message
+    text_surface = font.render(text, True, MESSAGE_COLOR)
+    text_rect = text_surface.get_rect(center=(WIDTH // 2, HEIGHT // 2 - 50))
+    screen.blit(text_surface, text_rect)
+    
+    # Render restart instruction
+    restart_font = pygame.font.Font(None, 40)
+    restart_text = restart_font.render("Press SPACE to restart", True, MESSAGE_COLOR)
+    restart_rect = restart_text.get_rect(center=(WIDTH // 2, HEIGHT // 2 + 50))
+    screen.blit(restart_text, restart_rect)

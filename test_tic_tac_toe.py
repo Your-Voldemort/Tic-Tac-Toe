@@ -84,5 +84,34 @@ def test_property_valid_moves_place_marks(row, col, player):
     assert board[row][col] == player, f"Cell at ({row}, {col}) should contain '{player}' but was {board[row][col]}"
 
 
+@settings(max_examples=100)
+@given(
+    st.integers(min_value=0, max_value=2),
+    st.integers(min_value=0, max_value=2),
+    st.sampled_from(['X', 'O']),
+    st.sampled_from(['X', 'O'])
+)
+def test_property_occupied_cells_are_immutable(row, col, first_player, second_player):
+    """
+    Feature: tic-tac-toe-game, Property 3: Occupied cells are immutable
+    Validates: Requirements 2.2
+    
+    For any board state and any occupied cell position, attempting to place a mark
+    in that cell should leave the board unchanged.
+    """
+    board = tic_tac_toe.initialize_board()
+    
+    # Place first mark
+    tic_tac_toe.place_mark(board, row, col, first_player)
+    original_mark = board[row][col]
+    
+    # Attempt to place second mark in same cell
+    result = tic_tac_toe.place_mark(board, row, col, second_player)
+    
+    # Verify the cell remains unchanged
+    assert result is False, f"Should not be able to place mark on occupied cell at ({row}, {col})"
+    assert board[row][col] == original_mark, f"Cell at ({row}, {col}) should still contain '{original_mark}' but was {board[row][col]}"
+
+
 if __name__ == '__main__':
     unittest.main()

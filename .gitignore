@@ -2,3 +2,4 @@
 /tic
 __pycache__/
 .hypothesis/
+.pytest_cache/

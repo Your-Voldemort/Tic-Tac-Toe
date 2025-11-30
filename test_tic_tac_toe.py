@@ -113,5 +113,31 @@ def test_property_occupied_cells_are_immutable(row, col, first_player, second_pl
     assert board[row][col] == original_mark, f"Cell at ({row}, {col}) should still contain '{original_mark}' but was {board[row][col]}"
 
 
+@settings(max_examples=100)
+@given(st.sampled_from(['X', 'O']))
+def test_property_player_alternation(starting_player):
+    """
+    Feature: tic-tac-toe-game, Property 4: Player alternation
+    Validates: Requirements 2.4, 3.2
+    
+    For any valid move on a board, the current player should toggle from X to O
+    or from O to X after the move is completed.
+    """
+    current_player = starting_player
+    
+    # Test alternation
+    next_player = tic_tac_toe.switch_player(current_player)
+    
+    # Verify player switched
+    if current_player == 'X':
+        assert next_player == 'O', f"After X's turn, player should be O but was {next_player}"
+    else:
+        assert next_player == 'X', f"After O's turn, player should be X but was {next_player}"
+    
+    # Verify switching back returns to original
+    back_to_original = tic_tac_toe.switch_player(next_player)
+    assert back_to_original == current_player, f"Switching twice should return to original player {current_player} but got {back_to_original}"
+
+
 if __name__ == '__main__':
     unittest.main()
